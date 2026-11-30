@@ -1,0 +1,1 @@
+원래 SoundFit 버전의 코드 스냅샷입니다. 이 디렉터리에서 `npm run dev`를 실행하면 원래 앱을 시작합니다. `public`은 큰 GLB와 공공데이터 원본을 중복 저장하지 않도록 `../public`을 가리키는 심볼릭 링크입니다. 원래 코드로 되돌릴 때는 이 디렉터리의 `src`, `index.html`, `README.md`, `package.json`, `server.mjs`를 프로젝트 루트에 복사하세요.

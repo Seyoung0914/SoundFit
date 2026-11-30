@@ -1,0 +1,119 @@
+{
+  "contestDataset": {
+    "title": "한국체육산업개발주식회사_올림픽공원 공연장 실감형 콘텐츠",
+    "portalId": "15127487",
+    "url": "https://www.data.go.kr/data/15127487/fileData.do",
+    "provider": "한국체육산업개발주식회사",
+    "updated": "2026-09-22",
+    "license": "이용허락범위 제한 없음",
+    "useInSoundFit": "앱이 공공데이터포털 원문 CSV(현재 스냅샷 14행)를 파싱해 우리금융아트홀 모델과 다른 올림픽공원 공간의 공개 파일 목록을 표시합니다. 현재 음압 시뮬레이션은 우리금융아트홀만 연결되어 있습니다.",
+    "snapshotFile": "olympic_venue_assets.csv",
+    "snapshotEncoding": "CP949 / EUC-KR",
+    "snapshotRows": 14,
+    "venueRows": [
+      {
+        "순번": "6",
+        "구분": "실내",
+        "장소": "우리금융아트홀",
+        "확장자": "SKP",
+        "파일명": "woori_skp.zip",
+        "홈페이지주소": "https://www.ksponco.or.kr/menu.es?mid=a10405050500"
+      },
+      {
+        "순번": "7",
+        "구분": "실내",
+        "장소": "우리금융아트홀",
+        "확장자": "GLB",
+        "파일명": "woori_glb.zip",
+        "홈페이지주소": "https://www.ksponco.or.kr/menu.es?mid=a10405050500"
+      },
+      {
+        "순번": "8",
+        "구분": "실내",
+        "장소": "우리금융아트홀",
+        "확장자": "E57",
+        "파일명": "woori_e57.zip",
+        "홈페이지주소": "https://www.ksponco.or.kr/menu.es?mid=a10405050500"
+      }
+    ]
+  },
+  "otherVenueAssets": [
+    {
+      "venue": "KSPO DOME",
+      "files": ["kspodome_skp.zip", "kspodome_dae.zip"],
+      "simulationStatus": "GLB 없음. 층별 평면도와 좌석배치도는 공식 시설자료 페이지에서 제공."
+    },
+    {
+      "venue": "티켓링크 라이브 아레나 (SK핸드볼경기장)",
+      "files": ["skhandball_skp.zip", "skhandball_glb.zip", "skhandball_e57.zip"],
+      "simulationStatus": "GLB와 좌석도 제공. 모델 정합 및 좌석 표본 좌표 미작업."
+    },
+    {
+      "venue": "88잔디마당",
+      "files": ["88_skp.zip", "88_glb.zip", "88_e57.zip"],
+      "simulationStatus": "GLB 제공. 야외 공간이며 좌석 표본 좌표 미작업."
+    },
+    {
+      "venue": "수변무대",
+      "files": ["lake_skp.zip", "lake_glb.zip", "lake_e57.zip"],
+      "simulationStatus": "GLB 제공. 야외 공간이며 좌석 표본 좌표 미작업."
+    }
+  ],
+  "venueAssets": {
+    "url": "https://www.ksponco.or.kr/menu.es?mid=a10405050500",
+    "items": [
+      "WooriArtHall.glb",
+      "seat_plan.jpg",
+      "audio_equipment.xls",
+      "stage_drawings.zip"
+    ],
+    "status": "공식 페이지의 시설자료 사본을 사용"
+  },
+  "inventory": {
+    "file": "audio_equipment.xls",
+    "metadataSaved": "2009-09-17",
+    "speakerUnits": 96,
+    "status": "현재 설치 상태와 모델 개정판 미확인"
+  },
+  "manufacturerReferences": [
+    {
+      "manufacturer": "Alcons Audio",
+      "model": "CCS8",
+      "url": "https://www.alconsaudio.com/product/ccs8/",
+      "status": "제조사 사양 페이지 확인. XLS의 CCS8 280W를 민감도 96 dB와 함께 이상적 기준 SPL로 환산하는 선택형 참고 프로필에 사용. 현장 장비 개정판·앰프·DSP 일치 여부는 미확인."
+    },
+    {
+      "manufacturer": "Turbosound",
+      "model": "NuQ-8 / NuQ-15 (inventory names)",
+      "url": "https://mediadl.musictribe.com/media/sys_master/hdd/he8/8848223993886.pdf",
+      "status": "NuQ-8/15 데이터시트로 기준 SPL 프로필을 제공. XLS의 설치 revision, 앰프 및 DSP 설정 미확인."
+    },
+    {
+      "manufacturer": "Turbosound",
+      "model": "TCS-C50T",
+      "url": "https://cdn.mediavalet.com/aunsw/musictribe/GX-FjulQHEiFw_JAv-XNwQ/ZGFL8h3_Y0aJ8fv1RMEdjA/Original/8848197189662.pdf",
+      "status": "제조사 가이드의 최대 연속 SPL 110 dB를 기준 프로필로 사용. 실제 변압기 탭 설정은 미확인."
+    },
+    {
+      "manufacturer": "BG Radia",
+      "model": "RT-6C",
+      "url": "https://www.aptech.ru/files/BG%20Radia/RT-6-series-literature.pdf",
+      "status": "RT-Series 제조사 brochure의 민감도 88 dB/2.83V, 80W RMS 등을 참고해 이론 기준 SPL을 계산. XLS 설치 개정판 미확인."
+    },
+    {
+      "manufacturer": "Turbosound",
+      "model": "NuQ-8 / NuQ-15",
+      "url": "https://www.fullcompass.com/common/files/6297-nuq8.pdf",
+      "status": "제품 engineering datasheet에서 NuQ-8 사양을 확인. NuQ-15는 https://warehousesound.com/r/turbosoundNUQ15.pdf 자료를 확인. 장비 revision·현장 앰프/DSP 미확인."
+    }
+  ],
+  "calculation": {
+    "status": "exploratory-direct-field-estimate",
+    "limitations": [
+      "실측 좌표 정합 미검증",
+      "객석 표본점은 좌석 수가 아님",
+      "실내 반사·주파수별 응답·위상·장비별 극성 파일 미반영",
+      "현장 SPL 측정으로 검증되지 않음"
+    ]
+  }
+}

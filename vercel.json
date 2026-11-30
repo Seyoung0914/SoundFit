@@ -1,0 +1,10 @@
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/public/models/woori_glb/WooriArtHall.glb",
+      "destination": "https://github.com/Seyoung0914/SoundFit/releases/download/soundfit-assets-v1/WooriArtHall.glb"
+    }
+  ]
+}

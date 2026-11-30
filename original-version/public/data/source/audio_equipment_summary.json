@@ -1,0 +1,66 @@
+{
+  "venue": "우리금융아트홀",
+  "source": "audio_equipment.xls",
+  "speaker_inventory": [
+    {
+      "type": "CENTER SPEAKER",
+      "model": "P 9",
+      "manufacturer": "PWT",
+      "quantity": 12,
+      "country": "미국"
+    },
+    {
+      "type": "WOOFER SPEAKER",
+      "model": "P-215",
+      "quantity": 2
+    },
+    {
+      "type": "UNDER BALCONY SPEAKER",
+      "model": "PFF",
+      "quantity": 4
+    },
+    {
+      "type": "SIDE FILL SPEAKER",
+      "model": "PL81",
+      "quantity": 4
+    },
+    {
+      "type": "FRONT FILL SPEAKER",
+      "model": "PFF",
+      "quantity": 6
+    },
+    {
+      "type": "SURROUND SPEAKER",
+      "model": "CCS8 280W",
+      "manufacturer": "ALCONS",
+      "quantity": 18,
+      "country": "네덜란드"
+    },
+    {
+      "type": "CEILING SPEAKER",
+      "model": "RT-6C (RIBBON 80W)",
+      "manufacturer": "BGCORP",
+      "quantity": 22,
+      "country": "미국"
+    },
+    {
+      "type": "LOBBY SPEAKER",
+      "model": "NUQ-8",
+      "manufacturer": "TURBOSOUND",
+      "quantity": 4,
+      "country": "영국"
+    },
+    {
+      "type": "STAGE SPEAKER",
+      "model": "NUQ-15",
+      "quantity": 2
+    },
+    {
+      "type": "PAGING SPEAKER",
+      "model": "TCS-C50T",
+      "quantity": 22
+    }
+  ],
+  "speaker_unit_total": 96,
+  "note": "장비표에는 모델·수량·용도가 있으며 개별 설치 좌표는 없습니다. 모델별 제조사 사양과 설치 상태를 확인한 뒤 추정 음향 프로필에 연결합니다."
+}

@@ -1,0 +1,12 @@
+.DS_Store
+.vercel/
+dist/
+node_modules/
+.env
+.env.*
+!.env.example
+
+# Large venue assets are published as GitHub Release assets. GitHub rejects
+# individual regular Git files over 100 MiB; the archive duplicates the model.
+**/public/models/woori_glb/WooriArtHall.glb
+**/public/data/source/woori_glb.zip
