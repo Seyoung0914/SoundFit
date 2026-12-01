@@ -1,6 +1,6 @@
 import { audiencePoints, toPlan, toWorld } from './engine/audience.js';
 import { calculateSPL } from './engine/acoustics.js';
-import { summarize, scenarioScore } from './engine/statistics.js';
+import { summarize } from './engine/statistics.js';
 import { attachGLB } from './engine/glb-viewer.js';
 import { loadVenueAssetRegistry, getVenueAssets } from './engine/public-datasets.js';
 import { speakerReferenceSPL } from './engine/device-profiles.js';
@@ -20,8 +20,7 @@ const venueDataNotes={
 
 const $ = id => document.getElementById(id);
 const floorSelect=$('floor'), canvas=$('heatCanvas'), ctx=canvas.getContext('2d'), stage=$('planView'), pins=$('speakerPins');
-function readSavedScenarios(){try{const saved=JSON.parse(localStorage.getItem('soundfit-scenarios')||'[]');return Array.isArray(saved)?saved:[];}catch{return [];}}
-let speakers=[{id:1,name:'Speaker 01',x:-7,y:23,z:6,spl:100,modelId:'manual',direction:0,beamwidthDeg:100,enabled:true},{id:2,name:'Speaker 02',x:7,y:23,z:6,spl:100,modelId:'manual',direction:180,beamwidthDeg:100,enabled:true}], selected=1, floor=1, showHeat=true, view='model', interiorMode=true, scenarios=readSavedScenarios(), model=null, modelStarted=false, calc=[], stats={};
+let speakers=[{id:1,name:'Speaker 01',x:-7,y:23,z:6,spl:100,modelId:'manual',direction:0,beamwidthDeg:100,enabled:true},{id:2,name:'Speaker 02',x:7,y:23,z:6,spl:100,modelId:'manual',direction:180,beamwidthDeg:100,enabled:true}], selected=1, floor=1, showHeat=true, view='model', interiorMode=true, model=null, modelStarted=false, calc=[], stats={};
 function mapFit(){const r=stage.getBoundingClientRect(),scale=Math.min(r.width/721,r.height/645);return {scale,ox:(r.width-721*scale)/2,oy:(r.height-645*scale)/2,width:r.width,height:r.height};}
 function mapPoint(point){const f=mapFit();return {x:f.ox+point.px*f.scale,y:f.oy+point.py*f.scale};}
 function colorFor(level,min,max){const hi=Math.max(max,min+1),mid=(min+hi)*.5,stops=[[min-15,[25,67,190]],[min,[23,186,218]],[mid,[39,176,116]],[hi,[239,202,57]],[hi+15,[219,76,61]]];let a=stops[0],b=stops[stops.length-1];for(let i=0;i<stops.length-1;i++){if(level<=stops[i+1][0]){a=stops[i];b=stops[i+1];break;}}const t=Math.max(0,Math.min(1,(level-a[0])/Math.max(.001,b[0]-a[0]))),rgb=a[1].map((channel,i)=>Math.round(channel+(b[1][i]-channel)*t));return `rgb(${rgb.join(',')})`;}
@@ -51,13 +50,9 @@ function renderSpeakerList(){
   [['speakerX','x'],['speakerY','y'],['speakerZ','z'],['speakerDirection','direction']].forEach(([id,key])=>$(id).value=active[key]);
 }
 function removeSpeakerById(id){if(speakers.length<=1)return;speakers=speakers.filter(s=>s.id!==id);if(selected===id)selected=speakers[0].id;renderAll();}
-function scenarioLetter(index){let n=Math.max(0,index),label='';do{label=String.fromCharCode(65+n%26)+label;n=Math.floor(n/26)-1;}while(n>=0);return label;}
-function scenarioIndex(name){const label=String(name||'').match(/시나리오\s+([A-Z]+)$/)?.[1];if(!label)return -1;return [...label].reduce((n,ch)=>n*26+ch.charCodeAt(0)-64,0)-1;}
-function scenarioSlot(scenario,index){const savedIndex=scenarioIndex(scenario.name);return scenarioLetter(savedIndex>=0?savedIndex:index);}
-function renderScenarios(){const root=$('scenarioList');root.innerHTML='';if(!scenarios.length){root.innerHTML='<div class="scenario-empty">현재 배치를 저장해 A/B 시나리오를 비교하세요.</div>';return;}scenarios.forEach((sc,i)=>{const card=document.createElement('article');card.className='scenario-card';card.innerHTML=`<strong>${sc.name}</strong><small>${sc.speakers.length}대 · 평균 ${sc.metrics.average.toFixed(1)} dB · 편차 ${sc.metrics.deviation.toFixed(1)} dB</small><div class="scenario-meta"><span>커버리지 ${sc.metrics.coverage.toFixed(0)}%</span><span>${scenarioSlot(sc,i)}</span></div><button>이 배치 불러오기</button>`;card.querySelector('button').onclick=()=>{speakers=structuredClone(sc.speakers);selected=speakers[0]?.id||1;floor=sc.floor;floorSelect.value=String(floor);if(sc.targets){$('targetMin').value=sc.targets.min;$('targetMax').value=sc.targets.max;}renderAll();};root.append(card);});if(scenarios.length>=2){const [a,b]=scenarios.slice(-2);const deltaCoverage=b.metrics.coverage-a.metrics.coverage,deltaDeviation=b.metrics.deviation-a.metrics.deviation,slotA=scenarioSlot(a,scenarios.length-2),slotB=scenarioSlot(b,scenarios.length-1),winner=(b.score??scenarioScore(b.metrics))>(a.score??scenarioScore(a.metrics))?slotB:slotA;const summary=document.createElement('div');summary.className='scenario-delta';summary.innerHTML=`<b>${slotA} → ${slotB} 비교</b><span>커버리지 ${deltaCoverage>=0?'+':''}${deltaCoverage.toFixed(1)}%p · 편차 ${deltaDeviation>=0?'+':''}${deltaDeviation.toFixed(1)} dB</span><small>현재 점수 기준 우세: ${winner} · 목표 범위/가중치에 따른 참고값</small>`;root.append(summary);}}
 function renderInsight(){const weak=calc.filter(p=>p.spl<Number($('targetMin').value));const high=calc.filter(p=>p.spl>Number($('targetMax').value));let msg=`현재 ${floor}층 ${calc.length}개 표본 중 목표 범위를 만족하는 비율은 ${stats.coverage.toFixed(0)}%이며, 음압 편차는 ${stats.deviation.toFixed(1)} dB입니다.`;if(weak.length>high.length)msg+=` 낮은 음압 표본이 ${weak.length}개입니다. 해당 구역 방향으로 메인 스피커를 조정해 비교해 보세요.`;else if(high.length)msg+=` 상한을 넘는 표본이 ${high.length}개입니다. 출력을 낮추거나 스피커 방향을 조정해 보세요.`;else msg+=' 설정한 목표 범위 안에서 비교적 넓은 좌석을 커버하고 있습니다.';$('insightText').textContent=msg;}
 function syncControls(){renderSpeakerList();renderPins();}
-function renderAll(){renderSpeakerList();renderPins();calculate();renderScenarios();}
+function renderAll(){renderSpeakerList();renderPins();calculate();}
 function renderDataReadiness(){
   const catalog=$('otherVenueCatalog');if(!catalog)return;
   catalog.replaceChildren();
@@ -82,20 +77,7 @@ $('addSpeaker').onclick=()=>{if(speakers.length>=16)return;const id=Math.max(...
 $('targetMin').oninput=$('targetMax').oninput=calculate;
 floorSelect.onchange=()=>{floor=Number(floorSelect.value);calculate();renderPins();};
 $('heatToggle').onchange=e=>{showHeat=e.target.checked;renderHeat();sync3D();};
-let scenarioFeedbackTimer=0;
-$('saveScenario').onclick=()=>{
-  const status=$('scenarioStatus');
-  clearTimeout(scenarioFeedbackTimer);
-  try{
-    const nextIndex=scenarios.reduce((highest,scenario)=>Math.max(highest,scenarioIndex(scenario.name)), -1)+1;
-    const name=`시나리오 ${scenarioLetter(nextIndex)}`;
-    const next=[...scenarios,{name,speakers:structuredClone(speakers),floor,targets:{min:Number($('targetMin').value),max:Number($('targetMax').value)},metrics:{...stats},score:scenarioScore(stats),createdAt:new Date().toISOString()}];
-    localStorage.setItem('soundfit-scenarios',JSON.stringify(next));scenarios=next;renderScenarios();$('scenarioList').querySelectorAll('.scenario-card').at(-1)?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'end'});
-    status.textContent=`${name} 저장 완료`;status.classList.remove('error');scenarioFeedbackTimer=setTimeout(()=>{status.textContent='';},3000);
-  }catch(error){status.textContent='저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.';status.classList.add('error');}
-};
-$('clearScenarios').onclick=()=>{scenarios=[];localStorage.removeItem('soundfit-scenarios');renderScenarios();};
-$('downloadJson').onclick=()=>{const payload={venue:'우리금융아트홀',model:'WooriArtHall.glb',floor,speakers:speakers.map(s=>({...s,effectiveReferenceSPL:speakerReferenceSPL(s),modelId:s.modelId||'manual'})),targets:{min:Number($('targetMin').value),max:Number($('targetMax').value)},metrics:stats,points:calc.map(p=>({id:p.id,zone:p.zone,x:toWorld(p).x,y:toWorld(p).y,spl:Number(p.spl.toFixed(2))})),scenarios,dataSources:dataManifest,calculationStatus:'exploratory-direct-field-estimate',limitations:dataManifest?.calculation?.limitations||['seat-plan points are approximate tracings','plan-to-model alignment and coordinate scale are not calibrated','free-field direct sound only; no reflections, frequency response, or phase interference']};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));a.download='soundfit-analysis.json';a.click();URL.revokeObjectURL(a.href);};
+$('downloadJson').onclick=()=>{const payload={venue:'우리금융아트홀',model:'WooriArtHall.glb',floor,speakers:speakers.map(s=>({...s,effectiveReferenceSPL:speakerReferenceSPL(s),modelId:s.modelId||'manual'})),targets:{min:Number($('targetMin').value),max:Number($('targetMax').value)},metrics:stats,points:calc.map(p=>({id:p.id,zone:p.zone,x:toWorld(p).x,y:toWorld(p).y,spl:Number(p.spl.toFixed(2))})),dataSources:dataManifest,calculationStatus:'exploratory-direct-field-estimate',limitations:dataManifest?.calculation?.limitations||['seat-plan points are approximate tracings','plan-to-model alignment and coordinate scale are not calibrated','free-field direct sound only; no reflections, frequency response, or phase interference']};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));a.download='soundfit-analysis.json';a.click();URL.revokeObjectURL(a.href);};
 $('dataInfo').onclick=()=>$('dataDialog').showModal();
 if($('openDataSources'))$('openDataSources').onclick=()=>$('dataDialog').showModal();
 $('downloadModel').onclick=()=>{const a=document.createElement('a');a.href=modelAssetUrl;a.download='WooriArtHall.glb';a.click();};
