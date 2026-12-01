@@ -257,6 +257,13 @@ body.has-pseudo-fullscreen{overflow:hidden}
 @media(max-width:1100px) and (min-width:781px){
   .main-column{grid-template-rows:50px 38px minmax(200px,1fr) 46px 70px auto auto}
 }
+@media(min-width:781px) and (max-height:900px){
+  .main-column{grid-template-rows:48px 38px minmax(130px,1fr) 42px 68px auto auto;gap:4px}
+  .recommendation{padding:12px clamp(16px,1.8vw,24px)}
+  .recommendation>p{margin:8px 0 10px;font-size:12px;line-height:1.5}
+  .recommendation .model-calibration{font-size:10px;line-height:1.4}
+  .disclaimer{font-size:8px;line-height:1.4}
+}
 @media(max-width:780px){.recommendation{display:block;padding:14px 16px}.recommendation>p{font-size:12px}.disclaimer{font-size:10px;line-height:1.5}}
 .catalog-note{margin:0 0 11px;color:#77716b;font-size:9px;line-height:1.55}
 .venue-catalog{display:grid;grid-template-columns:1fr 1fr;gap:8px}
