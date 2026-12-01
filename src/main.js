@@ -6,6 +6,7 @@ import { loadVenueAssetRegistry, getVenueAssets } from './engine/public-datasets
 import { speakerReferenceSPL } from './engine/device-profiles.js';
 
 const dataManifest = await fetch('/public/data/source/data_manifest.json').then(r=>r.ok?r.json():null).catch(()=>null);
+const modelAssetUrl = 'https://q3llu4k4obqiqlyd.public.blob.vercel-storage.com/WooriArtHall.glb';
 const publicVenueRows = await loadVenueAssetRegistry().catch(err=>{console.error(err);return [];});
 const selectedVenueAssets = getVenueAssets(publicVenueRows,'우리금융아트홀');
 if(dataManifest?.contestDataset) dataManifest.contestDataset.records=publicVenueRows;
@@ -97,12 +98,12 @@ $('clearScenarios').onclick=()=>{scenarios=[];localStorage.removeItem('soundfit-
 $('downloadJson').onclick=()=>{const payload={venue:'우리금융아트홀',model:'WooriArtHall.glb',floor,speakers:speakers.map(s=>({...s,effectiveReferenceSPL:speakerReferenceSPL(s),modelId:s.modelId||'manual'})),targets:{min:Number($('targetMin').value),max:Number($('targetMax').value)},metrics:stats,points:calc.map(p=>({id:p.id,zone:p.zone,x:toWorld(p).x,y:toWorld(p).y,spl:Number(p.spl.toFixed(2))})),scenarios,dataSources:dataManifest,calculationStatus:'exploratory-direct-field-estimate',limitations:dataManifest?.calculation?.limitations||['seat-plan points are approximate tracings','plan-to-model alignment and coordinate scale are not calibrated','free-field direct sound only; no reflections, frequency response, or phase interference']};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));a.download='soundfit-analysis.json';a.click();URL.revokeObjectURL(a.href);};
 $('dataInfo').onclick=()=>$('dataDialog').showModal();
 if($('openDataSources'))$('openDataSources').onclick=()=>$('dataDialog').showModal();
-$('downloadModel').onclick=()=>{const a=document.createElement('a');a.href='/public/models/woori_glb/WooriArtHall.glb';a.download='WooriArtHall.glb';a.click();};
+$('downloadModel').onclick=()=>{const a=document.createElement('a');a.href=modelAssetUrl;a.download='WooriArtHall.glb';a.click();};
 $('structureToggle').onclick=()=>{interiorMode=!interiorMode;model?.setInterior(interiorMode);$('structureToggle').textContent=interiorMode?'전체 모델 보기':'객석 집중 보기';};
 function loadModel(){
   if(modelStarted)return;
   const modelRecord=selectedVenueAssets.find(row=>row['확장자']==='GLB');
-  const modelUrl=modelRecord?.['파일명']==='woori_glb.zip'?'/public/models/woori_glb/WooriArtHall.glb':null;
+  const modelUrl=modelRecord?.['파일명']==='woori_glb.zip'?modelAssetUrl:null;
   if(!modelUrl){$('modelLoading').querySelector('.spinner').style.display='none';$('modelLoading').querySelector('b').textContent='공공데이터 CSV에서 공연장 GLB를 찾지 못했습니다.';$('modelLoading').querySelector('small').textContent='자료 보기에서 원문과 모델 연결 상태를 확인하세요.';return;}
   modelStarted=true;
   const loading=$('modelLoading'),retry=$('retryModel');
